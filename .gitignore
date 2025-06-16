@@ -1,0 +1,13 @@
+.git
+.vs
+**/bin/
+**/obj/
+
+*.user
+*.suo
+
+bin/
+obj/
+
+*.log
+*.tmp

@@ -1,0 +1,241 @@
+﻿using System.Windows.Forms;
+using System.Drawing;
+using System;
+using Autodesk.Navisworks.Api;
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml.Linq;
+
+
+namespace DataExtract.Forms.Controls
+{
+    public class QueryPanel : UserControl
+    {
+
+        private Button nextPageBtn, prevPageBtn, hideUpperSectionBtn;
+        private Label pageCountLabel;
+        private DataGridView propGrid;
+
+        private Button loadTemplateBtn, saveTemplateBtn, editTemplateBtn, exportBtn, screenshotBtn, exportPlusBtn;
+
+        private int currentPageIndex = 0;
+        private List<ModelItem> pagedItems = new List<ModelItem>();
+
+        private void InitializeInnerComponents()
+        {
+            nextPageBtn = new Button() { Text = "Suiv."};
+            nextPageBtn.Dock = DockStyle.None;
+            nextPageBtn.Size = new Size(28, 28);
+
+            prevPageBtn = new Button() { Text = "Prec." };
+            prevPageBtn.Dock = DockStyle.None;
+            prevPageBtn.Size = new Size(28, 28);
+
+            hideUpperSectionBtn = new Button() { Text = "H" };
+            hideUpperSectionBtn.Dock = DockStyle.None;
+            hideUpperSectionBtn.Size = new Size(28, 28);
+
+            Size uniformButtonSize = new Size(150, 32);
+
+            loadTemplateBtn = new Button() { Text = "Charger Template" };
+            loadTemplateBtn.Size = uniformButtonSize;
+
+            saveTemplateBtn = new Button() { Text = "Sauvegarder" };
+            saveTemplateBtn.Size = uniformButtonSize;
+
+            editTemplateBtn = new Button() { Text = "Editer Template" };
+            editTemplateBtn.Size = uniformButtonSize;
+            editTemplateBtn.Click += (s, e) =>
+            {
+                using (var form = new EditTemplateForm())
+                {
+                    form.ShowDialog();
+                }
+            };
+
+            exportBtn = new Button() { Text = "Exporter en CSV" };
+            exportBtn.Size = uniformButtonSize;
+
+            screenshotBtn = new Button() { Text = "Image unique" };
+            screenshotBtn.Size = uniformButtonSize;
+
+            exportPlusBtn = new Button() { Text = "Export CSV +" };
+            exportPlusBtn.Size = uniformButtonSize;
+
+            nextPageBtn.Click += (s, e) =>
+            {
+                if (pagedItems.Count > 0 && currentPageIndex < pagedItems.Count - 1)
+                {
+                    currentPageIndex++;
+                    UpdatePage();
+                }
+            };
+
+            prevPageBtn.Click += (s, e) =>
+            {
+                if (pagedItems.Count > 0 && currentPageIndex > 0)
+                {
+                    currentPageIndex--;
+                    UpdatePage();
+                }
+            };
+
+
+            pageCountLabel = new Label();
+            pageCountLabel.Text = "0 / 0";
+            pageCountLabel.Dock = DockStyle.Fill;
+            pageCountLabel.TextAlign = ContentAlignment.MiddleCenter;
+            pageCountLabel.AutoSize = true;
+
+            propGrid = new DataGridView();
+            propGrid.Dock = DockStyle.Fill;
+            propGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            propGrid.AllowUserToAddRows = false;
+            propGrid.RowHeadersVisible = false;
+            propGrid.ColumnHeadersVisible = true;
+
+            propGrid.Columns.Add("Property", "Propriétés");
+            propGrid.Columns.Add("Value", "Valeurs");
+
+            foreach( DataGridViewRow row in propGrid.Rows )
+            {
+                string prop = row.Cells[0].Value?.ToString();
+                if(!string.IsNullOrEmpty(prop) && string.IsNullOrEmpty(row.Cells[1].Value?.ToString()))
+                {
+                    row.DefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
+                }
+            }
+        }
+
+        private TableLayoutPanel CreatePaginationSection()
+        {
+            TableLayoutPanel paginationLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 7,
+            };
+
+            paginationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            paginationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 5F));
+            paginationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 5F));
+            paginationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            paginationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            paginationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 5F));
+            paginationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+
+            paginationLayout.Controls.Add(prevPageBtn, 1, 0);
+            paginationLayout.Controls.Add(nextPageBtn, 2, 0);
+            paginationLayout.Controls.Add(pageCountLabel, 3, 0);
+            paginationLayout.Controls.Add(hideUpperSectionBtn, 5, 0);
+
+             
+            return paginationLayout;
+        }
+
+        private TableLayoutPanel CreateQuerySection()
+        {
+            TableLayoutPanel querySectionPanel = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2
+            };
+
+            querySectionPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70F));
+            querySectionPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
+
+            querySectionPanel.Controls.Add(propGrid, 0, 0);
+
+            TableLayoutPanel buttonColum = new TableLayoutPanel();
+            buttonColum.RowCount = 6;
+            buttonColum.ColumnCount = 1;
+            buttonColum.Dock = DockStyle.Top;
+            buttonColum.AutoSize = true;
+            buttonColum.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+
+            buttonColum.RowStyles.Clear();
+            for (int i = 0; i < buttonColum.RowCount; i++)
+            {
+                buttonColum.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            }
+
+            buttonColum.Controls.Add(loadTemplateBtn, 0, 0);
+            buttonColum.Controls.Add(saveTemplateBtn, 0, 1);
+            buttonColum.Controls.Add(editTemplateBtn, 0, 2);
+            buttonColum.Controls.Add(exportBtn, 0, 3);
+            buttonColum.Controls.Add(screenshotBtn, 0, 4);
+            buttonColum.Controls.Add(exportPlusBtn, 0, 5);
+
+            querySectionPanel.Controls.Add(buttonColum, 1, 0);
+
+            return querySectionPanel;
+        }
+
+        private void UpdatePage()
+        {
+            if (pagedItems.Count == 0 || currentPageIndex >= pagedItems.Count)
+            {
+                pageCountLabel.Text = "0 / 0";
+                propGrid.Rows.Clear();
+                return;
+            }
+
+            var item = pagedItems[currentPageIndex];
+
+            propGrid.Rows.Clear();
+
+            var categories = item.PropertyCategories;
+            foreach (var category in categories)
+            {
+                propGrid.Rows.Add(category.DisplayName, "");
+                foreach (var prop in category.Properties)
+                {
+                    if (prop.Value.IsDisplayString)
+                    {
+                        propGrid.Rows.Add(prop.DisplayName, prop.Value.ToDisplayString());
+                    }
+                }
+            }
+
+            foreach (DataGridViewRow row in propGrid.Rows)
+            {
+                if (string.IsNullOrEmpty(row.Cells[1].Value?.ToString()))
+                {
+                    row.DefaultCellStyle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+                    row.DefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
+                }
+            }
+
+            pageCountLabel.Text = $"{currentPageIndex + 1} / {pagedItems.Count}";
+        }
+
+        public QueryPanel ()
+        {
+            InitializeInnerComponents();
+
+            Services.SelectionDataStore.SelectionChanged += (_, __) =>
+            {
+                pagedItems = Services.SelectionDataStore.GetSelectedItems().ToList();
+                currentPageIndex = 0;
+                UpdatePage();
+            };
+
+            TableLayoutPanel querySectionPanel = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                RowCount = 2
+            };
+            querySectionPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 10F));
+            querySectionPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 90F));
+
+            var paginationSectionLayout = CreatePaginationSection();
+
+            querySectionPanel.Controls.Add(paginationSectionLayout, 0, 0);
+
+            var querySectionLayout = CreateQuerySection();
+
+            querySectionPanel.Controls.Add(querySectionLayout, 0, 1);
+
+            this.Controls.Add(querySectionPanel);
+        }
+    }
+}
