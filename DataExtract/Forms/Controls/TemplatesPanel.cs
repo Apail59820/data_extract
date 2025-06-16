@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Linq;
 using System.Collections.Generic;
+using System;
 
 
 namespace DataExtract.Forms.Controls
@@ -11,6 +12,22 @@ namespace DataExtract.Forms.Controls
         private Label propertiesLabel, currentTemplateLabel;
         private DataGridView propertiesGridView, currentTemplateGridView;
         private Button transferToCurrentTemplateButton, removeFromCurrentTemplateButton;
+
+        private bool IsCategoryRow(string value)
+        {
+            return !string.IsNullOrWhiteSpace(value) && !value.StartsWith("    ");
+        }
+
+        private bool TemplateAlreadyContains(string value)
+        {
+            foreach (DataGridViewRow row in currentTemplateGridView.Rows)
+            {
+                if (value.Trim() == row.Cells[0].Value?.ToString()?.Trim())
+                    return true;
+            }
+            return false;
+
+        }
         
         private void InitializeInnerComponents()
         {
@@ -28,6 +45,8 @@ namespace DataExtract.Forms.Controls
             propertiesGridView.AllowUserToAddRows = false;
             propertiesGridView.RowHeadersVisible = false;
             propertiesGridView.ColumnHeadersVisible = false;
+            propertiesGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            propertiesGridView.MultiSelect = true;
 
             propertiesGridView.Columns.Add("Property", "Propriétés");
 
@@ -38,15 +57,54 @@ namespace DataExtract.Forms.Controls
             currentTemplateGridView.RowHeadersVisible = false;
             currentTemplateGridView.ColumnHeadersVisible = false;
 
+            currentTemplateGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            currentTemplateGridView.MultiSelect = true;
+
             currentTemplateGridView.Columns.Add("Property", "Propriétés du template courrant");
 
             transferToCurrentTemplateButton = new Button() { Text = ">" };
             transferToCurrentTemplateButton.Dock = DockStyle.None;
             transferToCurrentTemplateButton.Size = new Size(28, 28);
 
+            transferToCurrentTemplateButton.Click += (s, e) =>
+            {
+                if (propertiesGridView.SelectedRows.Count == 0)
+                    return;
+
+                foreach (DataGridViewRow row in propertiesGridView.SelectedRows)
+                {
+                    if(row.Cells.Count == 0 || row.Cells[0].Value == null) continue;
+                    string value = row.Cells[0].Value?.ToString();
+
+                    if (string.IsNullOrWhiteSpace(value)) continue;
+                    if (IsCategoryRow(value)) continue;
+                    if (TemplateAlreadyContains(value)) continue;
+
+                    currentTemplateGridView.Rows.Add(value);
+                }
+            };
+
             removeFromCurrentTemplateButton = new Button() { Text = "<" };
             removeFromCurrentTemplateButton.Dock = DockStyle.None;
             removeFromCurrentTemplateButton.Size = new Size(28, 28);
+
+            removeFromCurrentTemplateButton.Click += (s, e) =>
+            {
+                if (currentTemplateGridView.SelectedRows.Count == 0)
+                    return;
+
+                foreach (DataGridViewRow row in currentTemplateGridView.SelectedRows)
+                {
+                    if (!row.IsNewRow)
+                    {
+                        currentTemplateGridView.Rows.Remove(row);
+                    }
+                }
+            };
+
+            propertiesGridView.ReadOnly = true;
+            currentTemplateGridView.ReadOnly = true;
+            
         }
 
         private TableLayoutPanel CreatePropertiesTableLayout()
@@ -119,40 +177,50 @@ namespace DataExtract.Forms.Controls
 
         public void LoadAvailableProperties()
         {
-            propertiesGridView.Rows.Clear();
-
-            var selectedItems = Services.SelectionDataStore.GetSelectedItems();
-
-            var categoryMap = new Dictionary<string, HashSet<string>>();
-
-            foreach (var item in selectedItems)
+            try
             {
-                foreach (var category in item.PropertyCategories)
-                {
-                    if (!categoryMap.ContainsKey(category.DisplayName))
-                        categoryMap[category.DisplayName] = new HashSet<string>();
+                propertiesGridView.Rows.Clear();
 
-                    foreach (var prop in category.Properties)
+                var selectedItems = Services.SelectionDataStore.GetSelectedItems();
+
+                if (selectedItems == null || !selectedItems.Any())
+                    return;
+
+                var categoryMap = new Dictionary<string, HashSet<string>>();
+
+                foreach (var item in selectedItems)
+                {
+                    foreach (var category in item.PropertyCategories)
                     {
-                        categoryMap[category.DisplayName].Add(prop.DisplayName);
+                        if (!categoryMap.ContainsKey(category.DisplayName))
+                            categoryMap[category.DisplayName] = new HashSet<string>();
+
+                        foreach (var prop in category.Properties)
+                        {
+                            categoryMap[category.DisplayName].Add(prop.DisplayName);
+                        }
+                    }
+                }
+
+                foreach (var kvp in categoryMap)
+                {
+                    string categoryName = kvp.Key;
+                    var props = kvp.Value;
+
+                    int catRowIndex = propertiesGridView.Rows.Add(categoryName);
+                    var catRow = propertiesGridView.Rows[catRowIndex];
+                    catRow.DefaultCellStyle.Font = new Font(propertiesGridView.Font, FontStyle.Bold);
+                    catRow.DefaultCellStyle.BackColor = Color.LightGray;
+
+                    foreach (var propName in props)
+                    {
+                        propertiesGridView.Rows.Add("    " + propName);
                     }
                 }
             }
-
-            foreach (var kvp in categoryMap)
+            catch (Exception ex)
             {
-                string categoryName = kvp.Key;
-                var props = kvp.Value;
-
-                int catRowIndex = propertiesGridView.Rows.Add(categoryName);
-                var catRow = propertiesGridView.Rows[catRowIndex];
-                catRow.DefaultCellStyle.Font = new Font(propertiesGridView.Font, FontStyle.Bold);
-                catRow.DefaultCellStyle.BackColor = Color.LightGray;
-
-                foreach (var propName in props)
-                {
-                    propertiesGridView.Rows.Add("    " + propName); 
-                }
+                MessageBox.Show($"Erreur lors du chargement des propriétés :\n{ex.Message}", "Erreur");
             }
         }
 
@@ -160,32 +228,77 @@ namespace DataExtract.Forms.Controls
 
         public TemplatesPanel()
         {
-            InitializeInnerComponents();
-
-            Services.SelectionDataStore.SelectionChanged += (_, __) =>
+            try
             {
-                LoadAvailableProperties();
-                MessageBox.Show("Hmm y'a un changement");
-            };
-               
-            TableLayoutPanel mainLayout = new TableLayoutPanel
+                try
+                {
+                    InitializeInnerComponents();
+                }
+                catch(Exception ex) { MessageBox.Show("Erreur dans InitializeInnerComponents:\n" + ex.Message); }
+                
+
+                try
+                {
+                    Services.SelectionDataStore.SelectionChanged += (_, __) =>
+                    {
+                        if (IsHandleCreated)
+                        {
+                            BeginInvoke((MethodInvoker)(() =>
+                            {
+                                try
+                                {
+                                    LoadAvailableProperties();
+                                }
+                                catch (Exception ex)
+                                {
+                                    MessageBox.Show($"Erreur dans LoadAvailableProperties:\n{ex.Message}", "Exception");
+                                }
+                            }));
+                        }
+                        LoadAvailableProperties();
+                    };
+                }
+                catch (Exception ex) { MessageBox.Show("Erreur dans l'inscription à SelectionChanged:\n" + ex.Message); }
+
+
+                TableLayoutPanel mainLayout = null;
+                TableLayoutPanel propertiesTableLayout = null;
+                TableLayoutPanel transferButtonsLayout = null;
+                TableLayoutPanel currentTemplateLayout = null;
+
+                try { mainLayout = new TableLayoutPanel(); }
+                catch (Exception ex) { MessageBox.Show("Erreur sur mainLayout:\n" + ex.Message); }
+
+                try { propertiesTableLayout = CreatePropertiesTableLayout(); }
+                catch (Exception ex) { MessageBox.Show("Erreur dans CreatePropertiesTableLayout:\n" + ex.Message); }
+
+                try { transferButtonsLayout = CreateTransferButtonsLayout  (); }
+                catch (Exception ex) { MessageBox.Show("Erreur dans CreateTransferButtonsLayout:\n" + ex.Message); }
+
+                try { currentTemplateLayout = CreateCurrentTemplateLayout(); }
+                catch (Exception ex) { MessageBox.Show("Erreur dans CreateCurrentTemplateLayout:\n" + ex.Message); }
+
+                try
+                {
+                    mainLayout.ColumnCount = 3;
+                    mainLayout.Dock = DockStyle.Fill;
+                    mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+                    mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+                    mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+
+                    mainLayout.Controls.Add(propertiesTableLayout, 0, 0);
+                    mainLayout.Controls.Add(transferButtonsLayout, 1, 0);
+                    mainLayout.Controls.Add(currentTemplateLayout, 2, 0);
+
+                    this.Controls.Add(mainLayout);
+                }
+                catch (Exception ex) { MessageBox.Show("Erreur dans la disposition des layouts:\n" + ex.Message ); }
+            }
+            catch (Exception ex)
             {
-                Dock = DockStyle.Fill,
-                ColumnCount = 3
-            };
-            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
-            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
-            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
-
-            var propertiesTableLayout = CreatePropertiesTableLayout();
-            var transerButtonsLayout = CreateTransferButtonsLayout();
-            var currentTemplateLayout = CreateCurrentTemplateLayout();
-
-            mainLayout.Controls.Add(propertiesTableLayout, 0, 0);
-            mainLayout.Controls.Add(transerButtonsLayout, 1, 0);
-            mainLayout.Controls.Add(currentTemplateLayout, 2, 0);
-
-            this.Controls.Add(mainLayout);
+                MessageBox.Show($"Erreur dans le constructeur TemplatesPanel :\n{ex.Message}", "Erreur critique");
+            }
+            
         }
     }
 }
