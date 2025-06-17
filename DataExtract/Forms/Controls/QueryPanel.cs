@@ -5,6 +5,7 @@ using Autodesk.Navisworks.Api;
 using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
+using DataExtract.Services;
 
 
 namespace DataExtract.Forms.Controls
@@ -39,9 +40,52 @@ namespace DataExtract.Forms.Controls
 
             loadTemplateBtn = new Button() { Text = "Charger Template" };
             loadTemplateBtn.Size = uniformButtonSize;
+            loadTemplateBtn.Click += (s, e) =>
+            {
+                using (OpenFileDialog dlg = new OpenFileDialog())
+                {
+                    dlg.Filter = "Fichier JSON (*.json)|*.json";
+                    dlg.Title = "Charger un template";
+
+                    if(dlg.ShowDialog() == DialogResult.OK)
+                    {
+                        try
+                        {
+                            TemplateManager.LoadFromFile(dlg.FileName);
+                            MessageBox.Show("Template chargé avec succès.");
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Erreur lors du chargement : " + ex.Message);
+                        }
+                    }
+                }
+            };
 
             saveTemplateBtn = new Button() { Text = "Sauvegarder" };
             saveTemplateBtn.Size = uniformButtonSize;
+            saveTemplateBtn.Click += (s, e) =>
+            {
+                using (SaveFileDialog dlg = new SaveFileDialog())
+                {
+                    dlg.Filter = "Fichier JSON (*.json)|*.json";
+                    dlg.Title = "Sauvegarder le template";
+
+                    if(dlg.ShowDialog() == DialogResult.OK)
+                    {
+                        try
+                        {
+                            TemplateManager.SaveToFile(dlg.FileName);
+                            MessageBox.Show("Template sauvegardé avec succès.");
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Erreur lors de la sauvegarde : " + ex.Message);
+                        }
+                    }
+                }
+                 
+            };
 
             editTemplateBtn = new Button() { Text = "Editer Template" };
             editTemplateBtn.Size = uniformButtonSize;

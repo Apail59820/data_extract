@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.Json;
+using Newtonsoft.Json;
 
 namespace DataExtract.Services
 {
@@ -70,7 +70,7 @@ namespace DataExtract.Services
 
         public static void SaveToFile(string filePath)
         {
-            var json = JsonSerializer.Serialize(_currentTemplate, new JsonSerializerOptions { WriteIndented = true });
+            var json = JsonConvert.SerializeObject(_currentTemplate, Formatting.Indented);
             File.WriteAllText(filePath, json);
         }
 
@@ -80,7 +80,7 @@ namespace DataExtract.Services
                 throw new FileNotFoundException("Le fichier de template est introuvable.", filePath);
 
             var json = File.ReadAllText(filePath);
-            _currentTemplate = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(json)
+            _currentTemplate = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(json)
                 ?? new Dictionary<string, List<string>>();
 
             TemplateChanged?.Invoke(null, EventArgs.Empty);

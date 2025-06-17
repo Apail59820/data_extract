@@ -278,6 +278,8 @@ namespace DataExtract.Forms.Controls
         {
             try
             {
+                TemplateManager.TemplateChanged += (_, __) => RefreshTemplateGrid();
+
                 try
                 {
                     InitializeInnerComponents();

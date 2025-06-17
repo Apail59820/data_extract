@@ -33,7 +33,7 @@ namespace DataExtract.Forms
             templatesPanel.LoadAvailableProperties();
 
             mainLayout.Controls.Add(templatesPanel, 0, 0);
-            mainLayout.Controls.Add(templatesActionsButtons, 0, 1);
+            mainLayout.Controls.Add(templatesActionsButtons, 0, 1); 
 
             mainLayout.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
 
