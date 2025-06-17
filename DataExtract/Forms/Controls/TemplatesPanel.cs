@@ -13,20 +13,24 @@ namespace DataExtract.Forms.Controls
         private DataGridView propertiesGridView, currentTemplateGridView;
         private Button transferToCurrentTemplateButton, removeFromCurrentTemplateButton;
 
-        private bool IsCategoryRow(string value)
-        {
-            return !string.IsNullOrWhiteSpace(value) && !value.StartsWith("    ");
-        }
+        private readonly Dictionary<string, List<string>> templateStructure = new Dictionary<string, List<string>>();
 
-        private bool TemplateAlreadyContains(string value)
+        private void RefreshTemplateGrid()
         {
-            foreach (DataGridViewRow row in currentTemplateGridView.Rows)
+            currentTemplateGridView.Rows.Clear();
+
+            foreach (var kvp in templateStructure)
             {
-                if (value.Trim() == row.Cells[0].Value?.ToString()?.Trim())
-                    return true;
-            }
-            return false;
+                int catRowIndex = currentTemplateGridView.Rows.Add(kvp.Key);
+                var catRow = currentTemplateGridView.Rows[catRowIndex];
+                catRow.DefaultCellStyle.Font = new Font(currentTemplateGridView.Font, FontStyle.Bold);
+                catRow.DefaultCellStyle.BackColor = Color.LightGray;
 
+                foreach (var prop in kvp.Value)
+                {
+                    currentTemplateGridView.Rows.Add("    " + prop);
+                }
+            }
         }
         
         private void InitializeInnerComponents()
@@ -73,15 +77,24 @@ namespace DataExtract.Forms.Controls
 
                 foreach (DataGridViewRow row in propertiesGridView.SelectedRows)
                 {
-                    if(row.Cells.Count == 0 || row.Cells[0].Value == null) continue;
-                    string value = row.Cells[0].Value?.ToString();
+                    string fullValue = row.Cells[0].Value?.ToString()?.Trim();
+                    if (string.IsNullOrEmpty(fullValue)) continue;
 
-                    if (string.IsNullOrWhiteSpace(value)) continue;
-                    if (IsCategoryRow(value)) continue;
-                    if (TemplateAlreadyContains(value)) continue;
+                    var parts = fullValue.Trim().Split(new[] { " > " }, StringSplitOptions.None);
+                    
+                    if (parts.Length != 2) continue;
 
-                    currentTemplateGridView.Rows.Add(value);
+                    string category = parts[0];
+                    string prop = parts[1];
+
+                    if(!templateStructure.ContainsKey(category))
+                        templateStructure[category] = new List<string>();
+
+                    if (!templateStructure[category].Contains(prop))
+                        templateStructure[category].Add(prop);
                 }
+
+                RefreshTemplateGrid();
             };
 
             removeFromCurrentTemplateButton = new Button() { Text = "<" };
@@ -93,13 +106,54 @@ namespace DataExtract.Forms.Controls
                 if (currentTemplateGridView.SelectedRows.Count == 0)
                     return;
 
+                List<(string category, string prop)> toRemove = new List<(string category, string prop)>();
+
+                string currentCategory = null;
+
                 foreach (DataGridViewRow row in currentTemplateGridView.SelectedRows)
                 {
-                    if (!row.IsNewRow)
+                    string value = row.Cells[0].Value?.ToString()?.Trim();
+                    string untrimmed_value = row.Cells[0].Value?.ToString();
+
+                    if (string.IsNullOrEmpty(value)) continue;
+
+                    if (!untrimmed_value.StartsWith("    ")) continue;
+
+                    string prop = value.Trim();
+                    if (currentCategory == null)
                     {
-                        currentTemplateGridView.Rows.Remove(row);
+                        int rowIndex = row.Index;
+                        while (--rowIndex >= 0)
+                        {
+                            var previousRowValue = currentTemplateGridView.Rows[rowIndex].Cells[0].Value?.ToString();
+                            if(!string.IsNullOrEmpty(previousRowValue) && !previousRowValue.StartsWith("    "))
+                            {
+                                currentCategory = previousRowValue;
+                                break;
+                            }
+                        }
+                    }
+
+                    if(currentCategory != null)
+                    {
+                        toRemove.Add((currentCategory, prop));
+                    }
+
+                    currentCategory = null;
+                }
+
+                foreach (var (category, prop) in toRemove)
+                {
+                    if (templateStructure.ContainsKey(category))
+                    {
+                        templateStructure[category].Remove(prop);
+                        if (templateStructure[category].Count == 0)
+                            templateStructure.Remove(category);
                     }
                 }
+
+
+                RefreshTemplateGrid();
             };
 
             propertiesGridView.ReadOnly = true;
@@ -214,7 +268,8 @@ namespace DataExtract.Forms.Controls
 
                     foreach (var propName in props)
                     {
-                        propertiesGridView.Rows.Add("    " + propName);
+                        string fullProp = $"{categoryName} > {propName}";
+                        propertiesGridView.Rows.Add("    " + fullProp);
                     }
                 }
             }
