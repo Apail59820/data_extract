@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Collections.Generic;
 using System;
+using DataExtract.Services;
 
 
 namespace DataExtract.Forms.Controls
@@ -13,11 +14,12 @@ namespace DataExtract.Forms.Controls
         private DataGridView propertiesGridView, currentTemplateGridView;
         private Button transferToCurrentTemplateButton, removeFromCurrentTemplateButton;
 
-        private readonly Dictionary<string, List<string>> templateStructure = new Dictionary<string, List<string>>();
 
         private void RefreshTemplateGrid()
         {
             currentTemplateGridView.Rows.Clear();
+
+            var templateStructure = TemplateManager.GetTemplate();
 
             foreach (var kvp in templateStructure)
             {
@@ -87,11 +89,7 @@ namespace DataExtract.Forms.Controls
                     string category = parts[0];
                     string prop = parts[1];
 
-                    if(!templateStructure.ContainsKey(category))
-                        templateStructure[category] = new List<string>();
-
-                    if (!templateStructure[category].Contains(prop))
-                        templateStructure[category].Add(prop);
+                    TemplateManager.UpdateTemplate(category, prop);
                 }
 
                 RefreshTemplateGrid();
@@ -144,12 +142,7 @@ namespace DataExtract.Forms.Controls
 
                 foreach (var (category, prop) in toRemove)
                 {
-                    if (templateStructure.ContainsKey(category))
-                    {
-                        templateStructure[category].Remove(prop);
-                        if (templateStructure[category].Count == 0)
-                            templateStructure.Remove(category);
-                    }
+                    TemplateManager.RemoveProperty(category, prop);
                 }
 
 
