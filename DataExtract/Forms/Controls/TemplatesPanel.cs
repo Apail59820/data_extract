@@ -63,6 +63,7 @@ namespace DataExtract.Forms.Controls
             currentTemplateGridView.RowHeadersVisible = false;
             currentTemplateGridView.ColumnHeadersVisible = false;
 
+
             currentTemplateGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             currentTemplateGridView.MultiSelect = true;
 
@@ -339,6 +340,9 @@ namespace DataExtract.Forms.Controls
                     mainLayout.Controls.Add(propertiesTableLayout, 0, 0);
                     mainLayout.Controls.Add(transferButtonsLayout, 1, 0);
                     mainLayout.Controls.Add(currentTemplateLayout, 2, 0);
+
+
+                    RefreshTemplateGrid();
 
                     this.Controls.Add(mainLayout);
                 }

@@ -227,25 +227,39 @@ namespace DataExtract.Forms.Controls
 
             propGrid.Rows.Clear();
 
+            var template = TemplateManager.GetTemplate();
+
             var categories = item.PropertyCategories;
+
             foreach (var category in categories)
             {
-                propGrid.Rows.Add(category.DisplayName, "");
-                foreach (var prop in category.Properties)
+                string catName = category.DisplayName;
+
+                if (!template.ContainsKey(catName))
+                    continue;
+
+                var templateProps = template[catName];
+                var displayedProps = new List<(string, string)>();
+
+                foreach(var prop in category.Properties)
                 {
-                    if (prop.Value.IsDisplayString)
+                    if(prop.Value.IsDisplayString && templateProps.Contains(prop.DisplayName))
                     {
-                        propGrid.Rows.Add(prop.DisplayName, prop.Value.ToDisplayString());
+                        displayedProps.Add((prop.DisplayName, prop.Value.ToDisplayString()));
                     }
                 }
-            }
 
-            foreach (DataGridViewRow row in propGrid.Rows)
-            {
-                if (string.IsNullOrEmpty(row.Cells[1].Value?.ToString()))
+                if (displayedProps.Count > 0)
                 {
-                    row.DefaultCellStyle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-                    row.DefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
+                    int catRowIndex = propGrid.Rows.Add(catName, "");
+                    var catRow = propGrid.Rows[catRowIndex];
+                    catRow.DefaultCellStyle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+                    catRow.DefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
+
+                    foreach(var (name, value) in displayedProps)
+                    {
+                        propGrid.Rows.Add(name, value);
+                    }
                 }
             }
 
@@ -260,6 +274,11 @@ namespace DataExtract.Forms.Controls
             {
                 pagedItems = Services.SelectionDataStore.GetSelectedItems().ToList();
                 currentPageIndex = 0;
+                UpdatePage();
+            };
+
+            TemplateManager.TemplateChanged += (_, __) =>
+            {
                 UpdatePage();
             };
 
