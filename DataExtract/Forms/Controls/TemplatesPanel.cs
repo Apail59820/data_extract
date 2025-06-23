@@ -18,6 +18,9 @@ namespace DataExtract.Forms.Controls
 
         private void RefreshTemplateGrid()
         {
+            if (currentTemplateGridView == null || currentTemplateGridView.Columns.Count == 0)
+                return;
+
             currentTemplateGridView.Rows.Clear();
 
             var templateStructure = TemplateManager.GetTemplate();
@@ -71,6 +74,7 @@ namespace DataExtract.Forms.Controls
             currentTemplateGridView.AllowUserToAddRows = false;
             currentTemplateGridView.RowHeadersVisible = false;
             currentTemplateGridView.ColumnHeadersVisible = false;
+            currentTemplateGridView.Columns.Clear();
 
 
             currentTemplateGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
@@ -299,7 +303,19 @@ namespace DataExtract.Forms.Controls
         {
             try
             {
-                TemplateManager.TemplateChanged += (_, __) => RefreshTemplateGrid();
+                TemplateManager.TemplateChanged += (_, __) =>
+                {
+                    if(IsHandleCreated)
+                    {
+                        BeginInvoke((MethodInvoker)(() =>
+                        {
+                            if (currentTemplateGridView?.Columns.Count > 0)
+                            {
+                                RefreshTemplateGrid();
+                            }
+                        }));
+                    }
+                };
 
                 try
                 {
