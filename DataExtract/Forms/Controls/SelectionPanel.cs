@@ -2,6 +2,10 @@
 using System.Drawing;
 using System;
 using System.Linq;
+using Autodesk.Navisworks.Api;
+using System.Collections.Generic;
+using DataExtract.Utils;
+using System.Runtime.InteropServices;
 
 namespace DataExtract.Forms.Controls
 {
@@ -25,6 +29,40 @@ namespace DataExtract.Forms.Controls
             }
         }
 
+        private IEnumerable<ModelItem> CollectAllDescendants(ModelItem item)
+        {
+            yield return item;
+            foreach (var child in item.Children)
+            {
+                foreach (var descendant in CollectAllDescendants(child))
+                {
+                    yield return descendant;
+                }
+            }
+        }
+
+        private void ShowOnlySelectedItems()
+        {
+            var doc = Autodesk.Navisworks.Api.Application.ActiveDocument;
+            var selectedItems = doc.CurrentSelection.SelectedItems?.ToList();
+
+            if (selectedItems == null || selectedItems.Count == 0)
+                return;
+
+            var allItems = new List<ModelItem>();
+            foreach (var root in doc.Models.RootItems)
+            {
+                allItems.AddRange(CollectAllDescendants(root));
+            }
+
+            var selectedSet = new HashSet<ModelItem>(selectedItems);
+
+            var toHide = allItems.Where(item => !selectedSet.Contains(item)).ToList();
+
+            doc.Models.SetHidden(toHide, true);
+            doc.Models.SetHidden(selectedItems, false);
+        }
+
         private void InitializeInnerComponents()
         {
             toolTip = new ToolTip
@@ -41,7 +79,7 @@ namespace DataExtract.Forms.Controls
             deleteButton.FlatStyle = FlatStyle.Flat;
             deleteButton.FlatAppearance.BorderSize = 0;
             deleteButton.Image = SystemIcons.Error.ToBitmap(); // TODO, Fix Image Size and Icon
-            deleteButton.BackColor = Color.Transparent;
+            deleteButton.BackColor = System.Drawing.Color.Transparent;
             deleteButton.ImageAlign = ContentAlignment.MiddleCenter;
             deleteButton.Anchor = AnchorStyles.None;
 
@@ -55,7 +93,7 @@ namespace DataExtract.Forms.Controls
             refreshButton.FlatStyle = FlatStyle.Flat;
             refreshButton.FlatAppearance.BorderSize = 0;
             refreshButton.Image = SystemIcons.Information.ToBitmap(); // TODO, Fix Image Size and Icon
-            refreshButton.BackColor = Color.Transparent;
+            refreshButton.BackColor = System.Drawing.Color.Transparent;
             refreshButton.ImageAlign = ContentAlignment.MiddleCenter;
             refreshButton.Anchor = AnchorStyles.None;
 
@@ -83,7 +121,13 @@ namespace DataExtract.Forms.Controls
 
                     Services.SelectionSearchService.SearchFromSets(selectedSetNames, requestType);
 
-                    Autodesk.Navisworks.Api.Application.ActiveDocument.CurrentSelection.CopyFrom(Services.SelectionDataStore.GetSelectedItems());
+                    var selectionItems = Services.SelectionDataStore.GetSelectedItems();
+                    Autodesk.Navisworks.Api.Application.ActiveDocument.CurrentSelection.CopyFrom(selectionItems);
+
+                    if(hideSelectionCb.Checked)
+                    {
+                        ShowOnlySelectedItems();
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -94,6 +138,45 @@ namespace DataExtract.Forms.Controls
 
             getAllButton = new Button() { Text = "Tout récupérer", Dock = DockStyle.None  };
             getAllButton.AutoSize = true;
+            getAllButton.Click += (s, e) =>
+            {
+                try
+                {
+                    List<ModelItem> allItems;
+
+                    if (requestScopeCombo.SelectedIndex == 0)
+                    {
+                        allItems = NavisworksUtils.GetAllModelItems();
+                    }
+                    else
+                    {
+                        allItems = Autodesk.Navisworks.Api.Application.ActiveDocument.CurrentSelection.SelectedItems.ToList();
+                    }
+
+                    if (hideSelectionCb.Checked)
+                    {
+                        var allModelItems = Autodesk.Navisworks.Api.Application.ActiveDocument.Models.RootItems
+                            .SelectMany(root => root.DescendantsAndSelf)
+                            .ToList();
+
+                        var toHide = allModelItems.Except(allItems).ToList();
+
+                        Autodesk.Navisworks.Api.Application.ActiveDocument.Models.SetHidden(toHide, true);
+                        Autodesk.Navisworks.Api.Application.ActiveDocument.Models.SetHidden(allItems, false);
+                    }
+
+                    Services.SelectionDataStore.SetSelection(allItems, new List<string> { "Tout" });
+
+                    ModelItemCollection navisCollection = new ModelItemCollection();
+                    navisCollection.AddRange(allItems);
+                    Autodesk.Navisworks.Api.Application.ActiveDocument.CurrentSelection.CopyFrom(navisCollection);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Erreur lors de la récupération des objets :\n" + ex.Message);
+                }
+
+            };
 
             selectionList = new CheckedListBox();
             selectionList.Dock = DockStyle.Fill;
@@ -103,6 +186,7 @@ namespace DataExtract.Forms.Controls
             hideSelectionCb = new CheckBox();
             hideSelectionCb.Text = "Masquer la sélection";
             hideSelectionCb.AutoSize = true;
+            hideSelectionCb.Checked = true;
 
             typeOfRequestCombo = new ComboBox();
             typeOfRequestCombo.Dock = DockStyle.Top;
@@ -114,6 +198,8 @@ namespace DataExtract.Forms.Controls
                 "Union (ie. OU)"
             });
 
+            typeOfRequestCombo.SelectedIndex = 0;
+
             requestScopeCombo = new ComboBox();
             requestScopeCombo.Dock = DockStyle.Top;
             requestScopeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -123,6 +209,8 @@ namespace DataExtract.Forms.Controls
                 "Tout le document",
                 "Sélection courrante" 
             });
+
+            requestScopeCombo.SelectedIndex = 0;
 
             toolTip.SetToolTip(deleteButton, "Supprime tous les jeux de recherche sélectionnés dans la liste.");
             toolTip.SetToolTip(refreshButton, "Rafraichis la liste des jeux de sélection en les réimportant.");

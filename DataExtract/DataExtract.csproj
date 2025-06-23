@@ -88,6 +88,7 @@
     <Compile Include="Services\SelectionSearchService.cs" />
     <Compile Include="Services\SelectionSetService.cs" />
     <Compile Include="Services\TemplateManager.cs" />
+    <Compile Include="Utils\NavisworksUtils.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Forms\Controls\SelectionPanel.resx">
