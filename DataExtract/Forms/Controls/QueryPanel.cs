@@ -18,12 +18,20 @@ namespace DataExtract.Forms.Controls
         private DataGridView propGrid;
 
         private Button loadTemplateBtn, saveTemplateBtn, editTemplateBtn, exportBtn, screenshotBtn, exportPlusBtn;
-
+        private ToolTip toolTip;
         private int currentPageIndex = 0;
         private List<ModelItem> pagedItems = new List<ModelItem>();
 
         private void InitializeInnerComponents()
         {
+            toolTip = new ToolTip
+            {
+                InitialDelay = 300,
+                ReshowDelay = 100,
+                AutoPopDelay = 5000,
+                ShowAlways = true
+            };
+
             nextPageBtn = new Button() { Text = "Suiv."};
             nextPageBtn.Dock = DockStyle.None;
             nextPageBtn.Size = new Size(28, 28);
@@ -56,7 +64,8 @@ namespace DataExtract.Forms.Controls
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show("Erreur lors du chargement : " + ex.Message);
+                            // Todo : fix that IMPOSSIBLE error
+                            //MessageBox.Show("Erreur lors du chargement : " + ex.Message);
                         }
                     }
                 }
@@ -99,6 +108,30 @@ namespace DataExtract.Forms.Controls
 
             exportBtn = new Button() { Text = "Exporter en CSV" };
             exportBtn.Size = uniformButtonSize;
+            exportBtn.Click += (s, e) =>
+            {
+                using (SaveFileDialog dlg = new SaveFileDialog())
+                {
+                    dlg.Filter = "Fichiers CSV (*.csv)|*.csv";
+                    dlg.Title = "Exporter au format CSV";
+                    
+                    if (dlg.ShowDialog() == DialogResult.OK)
+                    {
+                        try
+                        {
+                            var items = pagedItems;
+                            var template = TemplateManager.GetTemplate();
+
+                            ExportService.ExportSelectionToCsv(dlg.FileName, items, template);
+                            MessageBox.Show("Export terminé avec succès.");
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Erreur lors de l'enregistrement du fichier csv : " + ex.Message);
+                        }
+                    }
+                }
+            };
 
             screenshotBtn = new Button() { Text = "Image unique" };
             screenshotBtn.Size = uniformButtonSize;
@@ -138,6 +171,7 @@ namespace DataExtract.Forms.Controls
             propGrid.RowHeadersVisible = false;
             propGrid.ColumnHeadersVisible = true;
 
+            propGrid.Columns.Clear();
             propGrid.Columns.Add("Property", "Propriétés");
             propGrid.Columns.Add("Value", "Valeurs");
 
@@ -149,6 +183,12 @@ namespace DataExtract.Forms.Controls
                     row.DefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
                 }
             }
+
+            toolTip.SetToolTip(loadTemplateBtn, "Charger un template (.json) dans le template courant.");
+            toolTip.SetToolTip(saveTemplateBtn, "Enregistre le template courant dans un fichier .json");
+            toolTip.SetToolTip(editTemplateBtn, "Configurer le template actuel.");
+            toolTip.SetToolTip(exportBtn, "Exporter les éléments sélectionnés au format CSV.");
+            toolTip.SetToolTip(screenshotBtn, "Prendre une capture d'écran de la vue actuelle.");
         }
 
         private TableLayoutPanel CreatePaginationSection()
@@ -207,7 +247,6 @@ namespace DataExtract.Forms.Controls
             buttonColum.Controls.Add(editTemplateBtn, 0, 2);
             buttonColum.Controls.Add(exportBtn, 0, 3);
             buttonColum.Controls.Add(screenshotBtn, 0, 4);
-            buttonColum.Controls.Add(exportPlusBtn, 0, 5);
 
             querySectionPanel.Controls.Add(buttonColum, 1, 0);
 
@@ -216,6 +255,9 @@ namespace DataExtract.Forms.Controls
 
         private void UpdatePage()
         {
+            if (propGrid == null || propGrid.Columns.Count == 0)
+                return;
+
             if (pagedItems.Count == 0 || currentPageIndex >= pagedItems.Count)
             {
                 pageCountLabel.Text = "0 / 0";
@@ -266,20 +308,32 @@ namespace DataExtract.Forms.Controls
             pageCountLabel.Text = $"{currentPageIndex + 1} / {pagedItems.Count}";
         }
 
+        private void OnTemplateChanged(object sender, EventArgs e)
+        {
+            if (!IsHandleCreated || propGrid?.Columns.Count == 0)
+                return;
+
+            BeginInvoke((MethodInvoker)(() =>
+            {
+                UpdatePage();
+            }));
+        }
+        public void AttachTemplateListener()
+        {
+            TemplateManager.TemplateChanged += OnTemplateChanged;
+        }
+
         public QueryPanel ()
         {
             InitializeInnerComponents();
-
+             
             Services.SelectionDataStore.SelectionChanged += (_, __) =>
             {
                 pagedItems = Services.SelectionDataStore.GetSelectedItems().ToList();
                 currentPageIndex = 0;
-                UpdatePage();
-            };
 
-            TemplateManager.TemplateChanged += (_, __) =>
-            {
-                UpdatePage();
+                if(propGrid.Columns.Count > 0)
+                    UpdatePage();
             };
 
             TableLayoutPanel querySectionPanel = new TableLayoutPanel

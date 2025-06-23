@@ -11,6 +11,7 @@ namespace DataExtract.Forms.Controls
         private Button deleteButton, refreshButton, aboutButton, searchButton, getAllButton;
         private CheckBox hideSelectionCb;
         private ComboBox typeOfRequestCombo, requestScopeCombo;
+        private ToolTip toolTip;
 
         private void LoadSelectionSets()
         {
@@ -26,6 +27,15 @@ namespace DataExtract.Forms.Controls
 
         private void InitializeInnerComponents()
         {
+            toolTip = new ToolTip
+            {
+                InitialDelay = 300,
+                ReshowDelay = 100,
+                AutoPopDelay = 5000,
+                ShowAlways = true
+            };
+
+
             deleteButton = new Button();
             deleteButton.Size = new Size(40, 40);
             deleteButton.FlatStyle = FlatStyle.Flat;
@@ -113,6 +123,16 @@ namespace DataExtract.Forms.Controls
                 "Tout le document",
                 "Sélection courrante" 
             });
+
+            toolTip.SetToolTip(deleteButton, "Supprime tous les jeux de recherche sélectionnés dans la liste.");
+            toolTip.SetToolTip(refreshButton, "Rafraichis la liste des jeux de sélection en les réimportant.");
+            toolTip.SetToolTip(typeOfRequestCombo, "Permet de choisir un mode de recherche (si plusieurs jeux choisis).\n" +
+                "Intersection: le résultat convient aux règles de tous les jeux.\n" +
+                "Union: le résultat convient aux règles d'au moins un des jeux.");
+            toolTip.SetToolTip(requestScopeCombo, "Permet de choisir la cible de la requête.");
+            toolTip.SetToolTip(hideSelectionCb, "Si coché, masque sur Navisworks tous les éléments ne faisant pas parti du résultat de recherche.");
+            toolTip.SetToolTip(searchButton, "Lance la ou les recherches cochées.\nOu le jeu de recherche sélectionné si aucun n'est coché.");
+            toolTip.SetToolTip(getAllButton, "Récupère tous les objets.\nSi la cible est la sélection actuelle, récupère la cible.");
         }
 
         private Panel CreateLeftButtonsPanel()

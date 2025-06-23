@@ -24,6 +24,7 @@ namespace DataExtract.Forms
             
             var selectionPanel = new SelectionPanel { Dock = DockStyle.Fill };
             var queryPanel = new QueryPanel { Dock = DockStyle.Fill };
+            queryPanel.AttachTemplateListener();
 
             mainLayout.Controls.Add(selectionPanel, 0, 0);
             mainLayout.Controls.Add(queryPanel, 0, 1);

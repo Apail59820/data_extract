@@ -13,6 +13,7 @@ namespace DataExtract.Forms.Controls
         private Label propertiesLabel, currentTemplateLabel;
         private DataGridView propertiesGridView, currentTemplateGridView;
         private Button transferToCurrentTemplateButton, removeFromCurrentTemplateButton;
+        private ToolTip toolTip;
 
 
         private void RefreshTemplateGrid()
@@ -37,6 +38,14 @@ namespace DataExtract.Forms.Controls
         
         private void InitializeInnerComponents()
         {
+            toolTip = new ToolTip
+            {
+                InitialDelay = 300,
+                ReshowDelay = 100,
+                AutoPopDelay = 5000,
+                ShowAlways = true
+            };
+
             propertiesLabel = new Label() { Text = "Propriétés"};
             propertiesLabel.Dock = DockStyle.Top;
             propertiesLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -52,7 +61,7 @@ namespace DataExtract.Forms.Controls
             propertiesGridView.RowHeadersVisible = false;
             propertiesGridView.ColumnHeadersVisible = false;
             propertiesGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            propertiesGridView.MultiSelect = true;
+            propertiesGridView.MultiSelect = false;
 
             propertiesGridView.Columns.Add("Property", "Propriétés");
 
@@ -65,7 +74,7 @@ namespace DataExtract.Forms.Controls
 
 
             currentTemplateGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            currentTemplateGridView.MultiSelect = true;
+            currentTemplateGridView.MultiSelect = false;
 
             currentTemplateGridView.Columns.Add("Property", "Propriétés du template courrant");
 
@@ -75,25 +84,32 @@ namespace DataExtract.Forms.Controls
 
             transferToCurrentTemplateButton.Click += (s, e) =>
             {
-                if (propertiesGridView.SelectedRows.Count == 0)
-                    return;
-
-                foreach (DataGridViewRow row in propertiesGridView.SelectedRows)
+                try
                 {
-                    string fullValue = row.Cells[0].Value?.ToString()?.Trim();
-                    if (string.IsNullOrEmpty(fullValue)) continue;
+                    if (propertiesGridView.SelectedRows.Count == 0)
+                        return;
 
-                    var parts = fullValue.Trim().Split(new[] { " > " }, StringSplitOptions.None);
-                    
-                    if (parts.Length != 2) continue;
+                    foreach (DataGridViewRow row in propertiesGridView.SelectedRows)
+                    {
+                        string fullValue = row.Cells[0].Value?.ToString()?.Trim();
+                        if (string.IsNullOrEmpty(fullValue)) continue;
 
-                    string category = parts[0];
-                    string prop = parts[1];
+                        var parts = fullValue.Trim().Split(new[] { " > " }, StringSplitOptions.None);
 
-                    TemplateManager.UpdateTemplate(category, prop);
+                        if (parts.Length != 2) continue;
+
+                        string category = parts[0];
+                        string prop = parts[1];
+
+                        TemplateManager.UpdateTemplate(category, prop);
+                    }
+
+                    RefreshTemplateGrid();
                 }
-
-                RefreshTemplateGrid();
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Erreur lors de l'ajout de la propriété : " + ex.Message);
+                }
             };
 
             removeFromCurrentTemplateButton = new Button() { Text = "<" };
@@ -150,9 +166,13 @@ namespace DataExtract.Forms.Controls
                 RefreshTemplateGrid();
             };
 
+            toolTip.SetToolTip(transferToCurrentTemplateButton, "Transfère l'élement séléctionné depuis les propriétés vers le template courant. ");
+            toolTip.SetToolTip(removeFromCurrentTemplateButton, "Retire la propriété séléectionnée du template courant.");
+
             propertiesGridView.ReadOnly = true;
             currentTemplateGridView.ReadOnly = true;
             
+
         }
 
         private TableLayoutPanel CreatePropertiesTableLayout()
