@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataExtract", "DataExtract\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataExtract.NW2022", "DataExtract.NW2022\DataExtract.NW2022.csproj", "{240D3F73-3A73-41B0-B35A-7A28834A5BC4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataExtract.NW2025", "DataExtract.NW2025\DataExtract.NW2025.csproj", "{C2AF9C0D-5F98-49BB-9036-CB23649BBC20}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{240D3F73-3A73-41B0-B35A-7A28834A5BC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{240D3F73-3A73-41B0-B35A-7A28834A5BC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{240D3F73-3A73-41B0-B35A-7A28834A5BC4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2AF9C0D-5F98-49BB-9036-CB23649BBC20}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2AF9C0D-5F98-49BB-9036-CB23649BBC20}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2AF9C0D-5F98-49BB-9036-CB23649BBC20}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2AF9C0D-5F98-49BB-9036-CB23649BBC20}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

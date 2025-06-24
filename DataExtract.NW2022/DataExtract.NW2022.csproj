@@ -106,27 +106,34 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\DataExtract\icons8-arrow-l-28.png">
+    <EmbeddedResource Include="..\DataExtract\icons8-arrow-l-28.png">
       <Link>icons8-arrow-l-28.png</Link>
-    </Content>
-    <Content Include="..\DataExtract\icons8-arrow-r-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\DataExtract\icons8-arrow-r-28.png">
       <Link>icons8-arrow-r-28.png</Link>
-    </Content>
-    <Content Include="..\DataExtract\icons8-close-40.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\DataExtract\icons8-close-40.png">
       <Link>icons8-close-40.png</Link>
-    </Content>
-    <Content Include="..\DataExtract\icons8-hidden-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\DataExtract\icons8-hidden-28.png">
       <Link>icons8-hidden-28.png</Link>
-    </Content>
-    <Content Include="..\DataExtract\icons8-info-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\DataExtract\icons8-info-28.png">
       <Link>icons8-info-28.png</Link>
-    </Content>
-    <Content Include="..\DataExtract\icons8-refresh-40.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\DataExtract\icons8-refresh-40.png">
       <Link>icons8-refresh-40.png</Link>
-    </Content>
-    <Content Include="..\DataExtract\icons8-shown-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\DataExtract\icons8-shown-28.png">
       <Link>icons8-shown-28.png</Link>
-    </Content>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
