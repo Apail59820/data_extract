@@ -4,6 +4,8 @@ using System.Linq;
 using System.Collections.Generic;
 using System;
 using DataExtract.Services;
+using System.IO;
+using System.Reflection;
 
 
 namespace DataExtract.Forms.Controls
@@ -82,9 +84,27 @@ namespace DataExtract.Forms.Controls
 
             currentTemplateGridView.Columns.Add("Property", "Propriétés du template courrant");
 
-            transferToCurrentTemplateButton = new Button() { Text = ">" };
+            transferToCurrentTemplateButton = new Button();
             transferToCurrentTemplateButton.Dock = DockStyle.None;
-            transferToCurrentTemplateButton.Size = new Size(28, 28);
+            transferToCurrentTemplateButton.Size = new Size(32, 32);
+
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string resourceName = "DataExtract.icons8-arrow-r-28.png";
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                        transferToCurrentTemplateButton.Image = Image.FromStream(stream);
+                    else
+                        MessageBox.Show("Ressource introuvable : " + resourceName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement de l'image intégrée : " + ex.Message);
+            }
 
             transferToCurrentTemplateButton.Click += (s, e) =>
             {
@@ -116,9 +136,27 @@ namespace DataExtract.Forms.Controls
                 }
             };
 
-            removeFromCurrentTemplateButton = new Button() { Text = "<" };
+            removeFromCurrentTemplateButton = new Button();
             removeFromCurrentTemplateButton.Dock = DockStyle.None;
-            removeFromCurrentTemplateButton.Size = new Size(28, 28);
+            removeFromCurrentTemplateButton.Size = new Size(32, 32);
+
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string resourceName = "DataExtract.icons8-arrow-l-28.png";
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                        removeFromCurrentTemplateButton.Image = Image.FromStream(stream);
+                    else
+                        MessageBox.Show("Ressource introuvable : " + resourceName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement de l'image intégrée : " + ex.Message);
+            }
 
             removeFromCurrentTemplateButton.Click += (s, e) =>
             {

@@ -6,6 +6,8 @@ using Autodesk.Navisworks.Api;
 using System.Collections.Generic;
 using DataExtract.Utils;
 using System.Runtime.InteropServices;
+using System.Reflection;
+using System.IO;
 
 namespace DataExtract.Forms.Controls
 {
@@ -78,7 +80,23 @@ namespace DataExtract.Forms.Controls
             deleteButton.Size = new Size(40, 40);
             deleteButton.FlatStyle = FlatStyle.Flat;
             deleteButton.FlatAppearance.BorderSize = 0;
-            deleteButton.Image = SystemIcons.Error.ToBitmap(); // TODO, Fix Image Size and Icon
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string resourceName = "DataExtract.icons8-close-40.png";
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                        deleteButton.Image = Image.FromStream(stream);
+                    else
+                        MessageBox.Show("Ressource introuvable : " + resourceName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement de l'image intégrée : " + ex.Message);
+            }
             deleteButton.BackColor = System.Drawing.Color.Transparent;
             deleteButton.ImageAlign = ContentAlignment.MiddleCenter;
             deleteButton.Anchor = AnchorStyles.None;
@@ -92,7 +110,23 @@ namespace DataExtract.Forms.Controls
             refreshButton.Size = new Size(40, 40);
             refreshButton.FlatStyle = FlatStyle.Flat;
             refreshButton.FlatAppearance.BorderSize = 0;
-            refreshButton.Image = SystemIcons.Information.ToBitmap(); // TODO, Fix Image Size and Icon
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string resourceName = "DataExtract.icons8-refresh-40.png"; 
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                        refreshButton.Image = Image.FromStream(stream);
+                    else
+                        MessageBox.Show("Ressource introuvable : " + resourceName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement de l'image intégrée : " + ex.Message);
+            }
             refreshButton.BackColor = System.Drawing.Color.Transparent;
             refreshButton.ImageAlign = ContentAlignment.MiddleCenter;
             refreshButton.Anchor = AnchorStyles.None;
@@ -126,7 +160,7 @@ namespace DataExtract.Forms.Controls
 
                     if(hideSelectionCb.Checked)
                     {
-                        ShowOnlySelectedItems();
+                        //ShowOnlySelectedItems();
                     }
                 }
                 catch (Exception ex)

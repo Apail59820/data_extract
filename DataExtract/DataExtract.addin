@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<AddIn>
+	<Assembly>DataExtract.dll</Assembly>
+	<FullClassName>DataExtract.DataExtract</FullClassName>
+	<Name>DataExtract+</Name>
+	<VendorId>PRJX</VendorId>
+	<VendorDescription>Groupe-Projex</VendorDescription>
+	<ToolTip>DataExtract+ Version 2026</ToolTip>
+
+	<Ribbon>
+		<Tab Name="Outils Projex">
+			<Panel Name="Extraction de données">
+				<Button Name="Extraire"
+						DisplayName="Lancer"
+						ToolTip="Extraire les données du modèle"
+						Icon="DataExtract.ico"
+						ClassName="DataExtract.DataExtract" />
+			</Panel>
+		</Tab>
+	</Ribbon>
+</AddIn>

@@ -63,6 +63,9 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Forms\AboutForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\Controls\QueryPanel.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -96,12 +99,45 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <None Include="DataExtract.addin" />
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="DataExtract.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="icons8-arrow-l-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="icons8-arrow-r-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="icons8-hidden-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="icons8-shown-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="icons8-info-28.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="icons8-close-40.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="icons8-refresh-40.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="references\NW2022\" />
+    <Folder Include="references\NW2025\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>if "$(ConfigurationName)" =="Release" (
-     xcopy /Y /F "$(TargetPath)" "%25APPDATA%25\Autodesk\Navisworks Manage 2022\Plugins\DataExtract\"
+    <PostBuildEvent>if "$(ConfigurationName)" == "Release" (
+    xcopy /Y /F "$(TargetPath)" "%25APPDATA%25\Autodesk\Navisworks Manage 2022\Plugins\DataExtract\"
+    xcopy /Y /F "$(ProjectDir)DataExtract.addin" "%25APPDATA%25\Autodesk\Navisworks Manage 2022\Plugins\DataExtract\"
+    xcopy /Y /F "$(ProjectDir)DataExtract.ico" "%25APPDATA%25\Autodesk\Navisworks Manage 2022\Plugins\DataExtract\"
 )</PostBuildEvent>
   </PropertyGroup>
 </Project>

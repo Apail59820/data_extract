@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
 using DataExtract.Services;
+using System.IO;
+using System.Reflection;
 
 
 namespace DataExtract.Forms.Controls
@@ -32,17 +34,72 @@ namespace DataExtract.Forms.Controls
                 ShowAlways = true
             };
 
-            nextPageBtn = new Button() { Text = "Suiv."};
+            nextPageBtn = new Button();
             nextPageBtn.Dock = DockStyle.None;
-            nextPageBtn.Size = new Size(28, 28);
+            nextPageBtn.Size = new Size(32, 32);
 
-            prevPageBtn = new Button() { Text = "Prec." };
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string resourceName = "DataExtract.icons8-arrow-r-28.png";
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                        nextPageBtn.Image = Image.FromStream(stream);
+                    else
+                        MessageBox.Show("Ressource introuvable : " + resourceName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement de l'image intégrée : " + ex.Message);
+            }
+
+            prevPageBtn = new Button();
             prevPageBtn.Dock = DockStyle.None;
-            prevPageBtn.Size = new Size(28, 28);
+            prevPageBtn.Size = new Size(32, 32);
 
-            hideUpperSectionBtn = new Button() { Text = "H" };
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string resourceName = "DataExtract.icons8-arrow-l-28.png";
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                        prevPageBtn.Image = Image.FromStream(stream);
+                    else
+                        MessageBox.Show("Ressource introuvable : " + resourceName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement de l'image intégrée : " + ex.Message);
+            }
+
+            hideUpperSectionBtn = new Button();
             hideUpperSectionBtn.Dock = DockStyle.None;
-            hideUpperSectionBtn.Size = new Size(28, 28);
+            hideUpperSectionBtn.Size = new Size(32, 32);
+
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string resourceName = "DataExtract.icons8-shown-28.png";
+
+                using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                        hideUpperSectionBtn.Image = Image.FromStream(stream);
+                    else
+                        MessageBox.Show("Ressource introuvable : " + resourceName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement de l'image intégrée : " + ex.Message);
+            }
+
 
             Size uniformButtonSize = new Size(150, 32);
 

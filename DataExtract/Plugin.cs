@@ -1,5 +1,4 @@
-﻿using System;
-using System.Windows.Forms;
+﻿using System.Windows.Forms;
 using Autodesk.Navisworks.Api.Plugins;
 using DataExtract.Forms;
 
