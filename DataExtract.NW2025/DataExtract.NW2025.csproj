@@ -51,24 +51,31 @@
   <ItemGroup>
     <Compile Include="..\DataExtract\Forms\AboutForm.cs">
       <Link>Forms\AboutForm.cs</Link>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="..\DataExtract\Forms\Controls\QueryPanel.cs">
       <Link>Forms\Controls\QueryPanel.cs</Link>
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="..\DataExtract\Forms\Controls\SelectionPanel.cs">
       <Link>Forms\Controls\SelectionPanel.cs</Link>
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="..\DataExtract\Forms\Controls\TemplateActionButtonPanel.cs">
       <Link>Forms\Controls\TemplateActionButtonPanel.cs</Link>
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="..\DataExtract\Forms\Controls\TemplatesPanel.cs">
       <Link>Forms\Controls\TemplatesPanel.cs</Link>
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="..\DataExtract\Forms\EditTemplateForm.cs">
       <Link>Forms\EditTemplateForm.cs</Link>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="..\DataExtract\Forms\MainForm.cs">
       <Link>Forms\MainForm.cs</Link>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="..\DataExtract\Plugin.cs">
       <Link>Plugin.cs</Link>
